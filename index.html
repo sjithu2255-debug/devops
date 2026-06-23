@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Hollow Crown — A Text Adventure</title>
+  <meta name="description" content="The Hollow Crown: a classic text adventure game playable in your browser. Explore a crumbling castle and claim the crown." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=MedievalSharp&family=Cinzel:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0f;
+      --panel:     #10101a;
+      --border:    #2a2040;
+      --gold:      #c9a84c;
+      --gold-dim:  #7a6030;
+      --amber:     #e8a020;
+      --text:      #d4c8a8;
+      --text-dim:  #7a7060;
+      --green:     #4caf74;
+      --red:       #cf5050;
+      --purple:    #9b6fd4;
+      --cyan:      #50b8cf;
+      --glow:      0 0 20px rgba(201,168,76,0.35);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* === BACKGROUND PARTICLES === */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 80%, rgba(60,30,120,0.15) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 30% at 80% 20%, rgba(120,80,20,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+    }
+
+    /* === HEADER === */
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.6rem, 5vw, 2.8rem);
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(201,168,76,0.6), 0 0 60px rgba(201,168,76,0.2);
+      letter-spacing: 0.08em;
+      animation: flicker 8s infinite;
+    }
+
+    header p {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      margin-top: 4px;
+      letter-spacing: 0.12em;
+    }
+
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96% { opacity: 0.85; }
+      97% { opacity: 1; }
+      98% { opacity: 0.9; }
+    }
+
+    /* === CROWN ICON === */
+    .crown-icon {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 8px;
+      animation: float 4s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(201,168,76,0.7));
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* === MAIN LAYOUT === */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 16px;
+      width: 100%;
+      max-width: 960px;
+    }
+
+    @media (max-width: 700px) {
+      .game-layout { grid-template-columns: 1fr; }
+    }
+
+    /* === PANEL BASE === */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    .panel-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--gold-dim);
+      padding: 8px 14px 6px;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+
+    /* === OUTPUT LOG === */
+    #output {
+      height: 420px;
+      overflow-y: auto;
+      padding: 14px 16px;
+      scroll-behavior: smooth;
+    }
+
+    #output::-webkit-scrollbar { width: 6px; }
+    #output::-webkit-scrollbar-track { background: transparent; }
+    #output::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .msg {
+      margin-bottom: 8px;
+      animation: fadeIn 0.3s ease;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-room-name {
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 12px;
+      margin-bottom: 2px;
+      text-shadow: var(--glow);
+    }
+
+    .msg-desc    { color: var(--text); }
+    .msg-items   { color: var(--amber); }
+    .msg-cmd     { color: var(--text-dim); font-style: italic; }
+    .msg-success { color: var(--green); }
+    .msg-error   { color: var(--red); }
+    .msg-info    { color: var(--cyan); }
+    .msg-win {
+      color: var(--gold);
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      text-align: center;
+      text-shadow: 0 0 20px rgba(201,168,76,0.8);
+      margin: 12px 0;
+    }
+    .msg-system  { color: var(--purple); }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 8px 0;
+    }
+
+    /* === INPUT === */
+    .input-row {
+      display: flex;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
+      background: rgba(0,0,0,0.3);
+    }
+
+    .prompt-char {
+      color: var(--gold);
+      font-size: 1rem;
+      margin-right: 8px;
+      user-select: none;
+    }
+
+    #cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.95rem;
+      padding: 12px 0;
+      caret-color: var(--gold);
+    }
+
+    #cmd-input::placeholder { color: var(--text-dim); }
+
+    #send-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--gold-dim);
+      font-size: 1.1rem;
+      padding: 8px;
+      transition: color 0.2s, transform 0.15s;
+    }
+
+    #send-btn:hover { color: var(--gold); transform: scale(1.15); }
+
+    /* === SIDEBAR === */
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+    /* map */
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 4px;
+      padding: 12px;
+      aspect-ratio: 1;
+    }
+
+    .map-cell {
+      border-radius: 4px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.55rem;
+      letter-spacing: 0.05em;
+      text-align: center;
+      transition: all 0.4s ease;
+      padding: 2px;
+    }
+
+    .map-cell.room {
+      background: rgba(42,32,64,0.6);
+      border-color: var(--border);
+      color: var(--text-dim);
+    }
+
+    .map-cell.room.visited {
+      background: rgba(60,44,100,0.7);
+      border-color: var(--gold-dim);
+      color: var(--text);
+    }
+
+    .map-cell.room.current {
+      background: rgba(201,168,76,0.15);
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 10px rgba(201,168,76,0.3);
+      font-weight: bold;
+    }
+
+    /* inventory */
+    #inv-list {
+      padding: 10px 14px 12px;
+      min-height: 60px;
+    }
+
+    .inv-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      color: var(--amber);
+      font-size: 0.85rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .inv-item::before { content: '◆'; font-size: 0.5rem; color: var(--gold-dim); }
+
+    .inv-empty { color: var(--text-dim); font-size: 0.82rem; padding: 4px 0; }
+
+    /* flags */
+    #flags-list { padding: 10px 14px 12px; }
+
+    .flag-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      padding: 3px 0;
+    }
+
+    .flag-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: background 0.4s, box-shadow 0.4s;
+      flex-shrink: 0;
+    }
+
+    .flag-dot.on {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* quick commands */
+    .quick-cmds {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 14px;
+    }
+
+    .qbtn {
+      background: rgba(42,32,64,0.5);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-dim);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      padding: 5px 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .qbtn:hover {
+      background: rgba(201,168,76,0.1);
+      border-color: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    /* WIN screen */
+    #win-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 1s ease;
+    }
+
+    #win-overlay.show { display: flex; }
+
+    .win-crown {
+      font-size: 5rem;
+      animation: float 3s ease-in-out infinite, glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { filter: drop-shadow(0 0 10px rgba(201,168,76,0.5)); }
+      to   { filter: drop-shadow(0 0 40px rgba(201,168,76,1)); }
+    }
+
+    .win-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.5rem, 5vw, 3rem);
+      color: var(--gold);
+      text-shadow: 0 0 40px rgba(201,168,76,0.9);
+      text-align: center;
+    }
+
+    .win-sub {
+      color: var(--text);
+      font-size: 0.9rem;
+      text-align: center;
+      max-width: 360px;
+    }
+
+    .win-restart {
+      margin-top: 8px;
+      background: var(--gold);
+      color: #0a0a0f;
+      border: none;
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px 28px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: 0.1em;
+    }
+
+    .win-restart:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(201,168,76,0.6);
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="crown-icon">👑</span>
+    <h1>The Hollow Crown</h1>
+    <p>A text adventure &nbsp;·&nbsp; Type <strong>help</strong> to begin</p>
+  </header>
+
+  <div class="game-layout">
+    <!-- Main terminal -->
+    <div class="panel" style="display:flex;flex-direction:column;">
+      <div class="panel-label">Terminal</div>
+      <div id="output"></div>
+      <div class="input-row">
+        <span class="prompt-char">❯</span>
+        <input id="cmd-input" type="text" placeholder="enter command…" autocomplete="off" spellcheck="false" autofocus />
+        <button id="send-btn" title="Send">⏎</button>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <!-- Map -->
+      <div class="panel">
+        <div class="panel-label">Map</div>
+        <div class="map-grid" id="map-grid"></div>
+      </div>
+
+      <!-- Inventory -->
+      <div class="panel">
+        <div class="panel-label">Inventory</div>
+        <div id="inv-list"><div class="inv-empty">Nothing yet.</div></div>
+      </div>
+
+      <!-- Flags / Status -->
+      <div class="panel">
+        <div class="panel-label">Status</div>
+        <div id="flags-list">
+          <div class="flag-row">
+            <div class="flag-dot" id="flag-door"></div>
+            <span>Oak door unlocked</span>
+          </div>
+          <div class="flag-row">
+            <div class="flag-dot" id="flag-torch"></div>
+            <span>Torch lit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Commands -->
+      <div class="panel">
+        <div class="panel-label">Quick Actions</div>
+        <div class="quick-cmds">
+          <button class="qbtn" onclick="quickCmd('go north')">↑ North</button>
+          <button class="qbtn" onclick="quickCmd('go south')">↓ South</button>
+          <button class="qbtn" onclick="quickCmd('go east')">→ East</button>
+          <button class="qbtn" onclick="quickCmd('go west')">← West</button>
+          <button class="qbtn" onclick="quickCmd('look')">👁 Look</button>
+          <button class="qbtn" onclick="quickCmd('inventory')">🎒 Inv</button>
+          <button class="qbtn" onclick="quickCmd('help')">? Help</button>
+          <button class="qbtn" onclick="restartGame()">↺ Restart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Win overlay -->
+<div id="win-overlay">
+  <div class="win-crown">👑</div>
+  <div class="win-title">YOU HAVE WON</div>
+  <div class="win-sub">You lift the Hollow Crown and set it upon your brow. Cold fire races through you, and the castle remembers its king.</div>
+  <button class="win-restart" onclick="restartGame()">Play Again</button>
+</div>
+
+<script>
+// ─── WORLD DATA ──────────────────────────────────────────────────────────────
+const ROOMS = {
+  gate: {
+    key: 'gate',
+    name: 'The Castle Gate',
+    desc: 'You stand before a crumbling castle gate. Ivy chokes the iron bars. A rusted KEY glints in the mud. A path leads NORTH into the courtyard.',
+    exits: { north: 'courtyard' },
+    defaultItems: ['key'],
+  },
+  courtyard: {
+    key: 'courtyard',
+    name: 'The Courtyard',
+    desc: 'A weed-cracked courtyard opens around you. To the EAST is a heavy oak DOOR. A dead TORCH lies near a cold firepit. The gate is back to the SOUTH.',
+    exits: { south: 'gate', east: 'hall' },
+    defaultItems: ['torch'],
+  },
+  hall: {
+    key: 'hall',
+    name: 'The Great Hall',
+    desc: 'Shadows pool in a vast hall. At the far end, atop a dais, rests THE HOLLOW CROWN, faintly glowing. The courtyard lies WEST.',
+    exits: { west: 'courtyard' },
+    defaultItems: ['crown'],
+  },
+};
+
+const ITEM_NAMES = {
+  key:   'a rusted key',
+  torch: 'an unlit torch',
+  crown: 'the Hollow Crown',
+};
+
+// MAP LAYOUT  (row, col) for 3×3 grid (0-indexed)
+// gate=bottom-center, courtyard=middle-center, hall=middle-right
+const MAP_LAYOUT = [
+  { key: null,        row: 0, col: 0 },
+  { key: null,        row: 0, col: 1 },
+  { key: null,        row: 0, col: 2 },
+  { key: null,        row: 1, col: 0 },
+  { key: 'courtyard', row: 1, col: 1 },
+  { key: 'hall',      row: 1, col: 2 },
+  { key: null,        row: 2, col: 0 },
+  { key: 'gate',      row: 2, col: 1 },
+  { key: null,        row: 2, col: 2 },
+];
+
+const ROOM_LABELS = { gate: 'GATE', courtyard: 'COURT\nYARD', hall: 'GREAT\nHALL' };
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {};
+
+function freshState() {
+  return {
+    location: 'gate',
+    inventory: [],
+    roomItems: {
+      gate:      [...ROOMS.gate.defaultItems],
+      courtyard: [...ROOMS.courtyard.defaultItems],
+      hall:      [...ROOMS.hall.defaultItems],
+    },
+    flags: { door_unlocked: false, torch_lit: false },
+    running: true,
+    visited: new Set(['gate']),
+  };
+}
+
+// ─── OUTPUT ──────────────────────────────────────────────────────────────────
+const output = document.getElementById('output');
+
+function print(text, cls = 'msg-desc') {
+  const div = document.createElement('div');
+  div.className = `msg ${cls}`;
+  div.textContent = text;
+  output.appendChild(div);
+  output.scrollTop = output.scrollHeight;
+}
+
+function hr() {
+  const el = document.createElement('hr');
+  el.className = 'divider';
+  output.appendChild(el);
+}
+
+function describeRoom() {
+  const r = ROOMS[state.location];
+  hr();
+  print(r.name, 'msg-room-name');
+  print(r.desc, 'msg-desc');
+  const items = state.roomItems[state.location];
+  if (items.length) {
+    print('You see: ' + items.map(i => ITEM_NAMES[i] || i).join(', ') + '.', 'msg-items');
+  }
+}
+
+// ─── COMMANDS ────────────────────────────────────────────────────────────────
+function cmdGo(direction) {
+  const r = ROOMS[state.location];
+  if (!r.exits[direction]) { print("You can't go that way.", 'msg-error'); return; }
+  const target = r.exits[direction];
+  if (target === 'hall' && !state.flags.door_unlocked) {
+    print('The oak door is locked. Maybe something could open it.', 'msg-error'); return;
+  }
+  if (target === 'hall' && !state.flags.torch_lit) {
+    print('The hall beyond is pitch black. You need light to enter safely.', 'msg-error'); return;
+  }
+  state.location = target;
+  state.visited.add(target);
+  describeRoom();
+}
+
+function cmdTake(item) {
+  const items = state.roomItems[state.location];
+  const match = matchItem(item, items);
+  if (!match) { print("There's no such thing to take here.", 'msg-error'); return; }
+  items.splice(items.indexOf(match), 1);
+  state.inventory.push(match);
+  print(`You take ${ITEM_NAMES[match] || match}.`, 'msg-success');
+}
+
+function cmdUse(item) {
+  const match = matchItem(item, state.inventory);
+  if (!match) { print("You're not carrying that.", 'msg-error'); return; }
+  if (match === 'key') {
+    if (state.location === 'courtyard') {
+      state.flags.door_unlocked = true;
+      print('The key grinds in the lock. The oak door swings open.', 'msg-success');
+    } else {
+      print("There's nothing here the key fits.", 'msg-error');
+    }
+  } else if (match === 'torch') {
+    state.flags.torch_lit = true;
+    print('You strike the torch alight. Warm light pushes back the dark.', 'msg-success');
+  } else if (match === 'crown') {
+    triggerWin();
+  } else {
+    print('Nothing happens.', 'msg-info');
+  }
+}
+
+function cmdInventory() {
+  if (!state.inventory.length) { print('Your hands are empty.', 'msg-info'); return; }
+  print('You are carrying: ' + state.inventory.map(i => ITEM_NAMES[i] || i).join(', ') + '.', 'msg-info');
+}
+
+function cmdHelp() {
+  hr();
+  print('COMMANDS', 'msg-system');
+  print('  go <direction>   — move north / south / east / west', 'msg-info');
+  print('  look             — describe the current room', 'msg-info');
+  print('  take <item>      — pick up an item', 'msg-info');
+  print('  use <item>       — use an item from inventory', 'msg-info');
+  print('  inventory (i)    — list what you carry', 'msg-info');
+  print('  help             — show this list', 'msg-info');
+  print('  restart          — start a new game', 'msg-info');
+  print('GOAL: Claim the Hollow Crown deep within the castle.', 'msg-system');
+}
+
+function triggerWin() {
+  state.running = false;
+  print('', 'msg-desc');
+  print('You lift the Hollow Crown and set it upon your brow.', 'msg-win');
+  print('Cold fire races through you, and the castle remembers its king.', 'msg-win');
+  print('*** YOU HAVE WON. ***', 'msg-win');
+  setTimeout(() => {
+    document.getElementById('win-overlay').classList.add('show');
+  }, 1800);
+}
+
+// ─── INPUT PARSING ───────────────────────────────────────────────────────────
+function matchItem(word, pool) {
+  word = word.toLowerCase();
+  for (const key of pool) {
+    if (key.includes(word) || (ITEM_NAMES[key] || '').toLowerCase().includes(word)) return key;
+  }
+  return null;
+}
+
+function handleCommand(raw) {
+  raw = raw.trim().toLowerCase();
+  if (!raw) return;
+  print('> ' + raw, 'msg-cmd');
+
+  if (!state.running) { print('The game is over. Type restart to play again.', 'msg-error'); return; }
+
+  const parts = raw.split(/\s+/);
+  const verb = parts[0];
+  const arg  = parts.slice(1).join(' ');
+
+  if (['quit','exit','q'].includes(verb)) {
+    print('Farewell.', 'msg-system'); state.running = false; return;
+  }
+  if (['help','h','?'].includes(verb)) { cmdHelp(); }
+  else if (['look','l'].includes(verb)) { describeRoom(); }
+  else if (['inventory','inv','i'].includes(verb)) { cmdInventory(); }
+  else if (['go','move','walk'].includes(verb)) {
+    arg ? cmdGo(arg) : print('Go where?', 'msg-error');
+  }
+  else if (['north','south','east','west','n','s','e','w'].includes(verb)) {
+    const dirs = {n:'north',s:'south',e:'east',w:'west'};
+    cmdGo(dirs[verb] || verb);
+  }
+  else if (['take','get','grab'].includes(verb)) {
+    arg ? cmdTake(arg) : print('Take what?', 'msg-error');
+  }
+  else if (verb === 'use') {
+    arg ? cmdUse(arg) : print('Use what?', 'msg-error');
+  }
+  else if (verb === 'restart') { restartGame(); }
+  else { print("I don't understand that.", 'msg-error'); }
+
+  updateUI();
+}
+
+// ─── UI SYNC ─────────────────────────────────────────────────────────────────
+function updateUI() {
+  // Inventory
+  const invList = document.getElementById('inv-list');
+  invList.innerHTML = '';
+  if (state.inventory.length === 0) {
+    invList.innerHTML = '<div class="inv-empty">Nothing yet.</div>';
+  } else {
+    state.inventory.forEach(k => {
+      const d = document.createElement('div');
+      d.className = 'inv-item';
+      d.textContent = ITEM_NAMES[k] || k;
+      invList.appendChild(d);
+    });
+  }
+
+  // Flags
+  document.getElementById('flag-door').classList.toggle('on', state.flags.door_unlocked);
+  document.getElementById('flag-torch').classList.toggle('on', state.flags.torch_lit);
+
+  // Map
+  renderMap();
+}
+
+function renderMap() {
+  const grid = document.getElementById('map-grid');
+  grid.innerHTML = '';
+  MAP_LAYOUT.forEach(cell => {
+    const div = document.createElement('div');
+    div.className = 'map-cell';
+    if (cell.key) {
+      div.classList.add('room');
+      if (state.location === cell.key) div.classList.add('current');
+      else if (state.visited.has(cell.key)) div.classList.add('visited');
+      div.textContent = ROOM_LABELS[cell.key] || cell.key.toUpperCase();
+    }
+    grid.appendChild(div);
+  });
+}
+
+// ─── QUICK CMD ───────────────────────────────────────────────────────────────
+function quickCmd(cmd) {
+  document.getElementById('cmd-input').value = cmd;
+  handleCommand(cmd);
+  document.getElementById('cmd-input').value = '';
+  document.getElementById('cmd-input').focus();
+}
+
+// ─── RESTART ─────────────────────────────────────────────────────────────────
+function restartGame() {
+  document.getElementById('win-overlay').classList.remove('show');
+  output.innerHTML = '';
+  state = freshState();
+  print('THE HOLLOW CROWN', 'msg-win');
+  print("A short text adventure. Type 'help' for commands.", 'msg-system');
+  describeRoom();
+  updateUI();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+document.getElementById('cmd-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const val = e.target.value;
+    handleCommand(val);
+    e.target.value = '';
+  }
+});
+
+document.getElementById('send-btn').addEventListener('click', () => {
+  const input = document.getElementById('cmd-input');
+  handleCommand(input.value);
+  input.value = '';
+  input.focus();
+});
+
+restartGame();
+</script>
+</body>
+</html>
