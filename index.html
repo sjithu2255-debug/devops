@@ -3,54 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Hollow Crown — A Text Adventure</title>
-  <meta name="description" content="The Hollow Crown: a classic text adventure game playable in your browser. Explore a crumbling castle and claim the crown." />
+  <title>DevOps: Zero to Hero</title>
+  <meta name="description" content="Learn Linux commands from scratch and build your DevOps skills." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=MedievalSharp&family=Cinzel:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg:        #0a0a0f;
-      --panel:     #10101a;
-      --border:    #2a2040;
-      --gold:      #c9a84c;
-      --gold-dim:  #7a6030;
-      --amber:     #e8a020;
-      --text:      #d4c8a8;
-      --text-dim:  #7a7060;
-      --green:     #4caf74;
-      --red:       #cf5050;
-      --purple:    #9b6fd4;
-      --cyan:      #50b8cf;
-      --glow:      0 0 20px rgba(201,168,76,0.35);
+      --bg: #0f111a;
+      --panel: #1e2130;
+      --border: #2e3248;
+      --terminal-bg: #000000;
+      --text: #a6accd;
+      --green: #c3e88d;
+      --red: #f07178;
+      --yellow: #ffcb6b;
+      --cyan: #89ddff;
+      --purple: #c792ea;
+      --prompt: #82aaff;
+      --font-mono: 'Fira Code', monospace;
+      --font-sans: 'Inter', sans-serif;
     }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Share Tech Mono', monospace;
+      font-family: var(--font-sans);
       font-size: 15px;
       line-height: 1.6;
     }
 
-    /* === BACKGROUND PARTICLES === */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 60% 40% at 20% 80%, rgba(60,30,120,0.15) 0%, transparent 70%),
-        radial-gradient(ellipse 50% 30% at 80% 20%, rgba(120,80,20,0.12) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
     #app {
-      position: relative;
-      z-index: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -58,60 +44,33 @@
       padding: 24px 16px 40px;
     }
 
-    /* === HEADER === */
     header {
       text-align: center;
       margin-bottom: 24px;
     }
 
     header h1 {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(1.6rem, 5vw, 2.8rem);
+      font-size: 2rem;
       font-weight: 700;
-      color: var(--gold);
-      text-shadow: 0 0 30px rgba(201,168,76,0.6), 0 0 60px rgba(201,168,76,0.2);
-      letter-spacing: 0.08em;
-      animation: flicker 8s infinite;
+      color: var(--cyan);
+      letter-spacing: -0.02em;
     }
 
     header p {
-      color: var(--text-dim);
-      font-size: 0.85rem;
+      color: var(--text);
+      font-size: 0.95rem;
       margin-top: 4px;
-      letter-spacing: 0.12em;
     }
 
-    @keyframes flicker {
-      0%, 95%, 100% { opacity: 1; }
-      96% { opacity: 0.85; }
-      97% { opacity: 1; }
-      98% { opacity: 0.9; }
-    }
-
-    /* === CROWN ICON === */
-    .crown-icon {
-      font-size: 2.5rem;
-      display: block;
-      margin-bottom: 8px;
-      animation: float 4s ease-in-out infinite;
-      filter: drop-shadow(0 0 12px rgba(201,168,76,0.7));
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-
-    /* === MAIN LAYOUT === */
     .game-layout {
       display: grid;
-      grid-template-columns: 1fr 260px;
-      gap: 16px;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
       width: 100%;
-      max-width: 960px;
+      max-width: 1200px;
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 900px) {
       .game-layout { grid-template-columns: 1fr; }
     }
 
@@ -121,95 +80,86 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
-      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
     }
 
-    .panel::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
-    }
-
-    .panel-label {
-      font-family: 'Cinzel', serif;
-      font-size: 0.7rem;
-      letter-spacing: 0.2em;
-      color: var(--gold-dim);
-      padding: 8px 14px 6px;
-      border-bottom: 1px solid var(--border);
+    .panel-header {
+      background: rgba(0,0,0,0.2);
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.85rem;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .module-badge {
+      background: var(--purple);
+      color: #000;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: bold;
     }
 
-    /* === OUTPUT LOG === */
+    /* === TERMINAL === */
+    .terminal-panel {
+      background: var(--terminal-bg);
+      border-color: #333;
+      height: 600px;
+    }
+
+    .terminal-header {
+      background: #222;
+      color: #aaa;
+      border-bottom: 1px solid #111;
+    }
+
     #output {
-      height: 420px;
+      flex: 1;
       overflow-y: auto;
-      padding: 14px 16px;
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
       scroll-behavior: smooth;
     }
 
-    #output::-webkit-scrollbar { width: 6px; }
-    #output::-webkit-scrollbar-track { background: transparent; }
-    #output::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    #output::-webkit-scrollbar { width: 8px; }
+    #output::-webkit-scrollbar-track { background: var(--terminal-bg); }
+    #output::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
 
-    .msg {
-      margin-bottom: 8px;
-      animation: fadeIn 0.3s ease;
-      max-width: 100%;
-      word-break: break-word;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .msg-room-name {
-      font-family: 'Cinzel', serif;
-      color: var(--gold);
-      font-size: 1rem;
-      font-weight: 700;
-      margin-top: 12px;
-      margin-bottom: 2px;
-      text-shadow: var(--glow);
-    }
-
-    .msg-desc    { color: var(--text); }
-    .msg-items   { color: var(--amber); }
-    .msg-cmd     { color: var(--text-dim); font-style: italic; }
-    .msg-success { color: var(--green); }
-    .msg-error   { color: var(--red); }
-    .msg-info    { color: var(--cyan); }
-    .msg-win {
-      color: var(--gold);
-      font-family: 'Cinzel', serif;
-      font-size: 1.1rem;
-      text-align: center;
-      text-shadow: 0 0 20px rgba(201,168,76,0.8);
-      margin: 12px 0;
-    }
-    .msg-system  { color: var(--purple); }
-
-    .divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 8px 0;
-    }
+    .msg { margin-bottom: 6px; word-break: break-word; }
+    
+    .msg-cmd { color: var(--text); font-weight: 600; margin-top: 8px; }
+    
+    .msg-stdout { color: var(--text); opacity: 0.9; margin-left: 10px; border-left: 2px solid #333; padding-left: 10px; margin-bottom: 12px; white-space: pre-wrap; }
+    .msg-stderr { color: var(--red); margin-left: 10px; }
+    
+    .msg-success { color: var(--green); margin-top: 12px; font-family: var(--font-sans); background: rgba(195, 232, 141, 0.1); padding: 12px; border-radius: 6px; border-left: 4px solid var(--green); }
+    .msg-error { color: var(--red); margin-top: 12px; font-family: var(--font-sans); background: rgba(240, 113, 120, 0.1); padding: 12px; border-radius: 6px; border-left: 4px solid var(--red); }
+    .msg-info { color: var(--yellow); margin-top: 12px; font-family: var(--font-sans); }
+    .msg-explanation { color: var(--cyan); margin-top: 8px; font-size: 0.95em; line-height: 1.5; padding-top: 8px; border-top: 1px solid rgba(137,221,255,0.2);}
+    .msg-explanation strong { color: var(--yellow); }
 
     /* === INPUT === */
     .input-row {
       display: flex;
       align-items: center;
-      border-top: 1px solid var(--border);
-      padding: 0 14px;
-      background: rgba(0,0,0,0.3);
+      border-top: 1px solid #333;
+      padding: 0 16px;
+      background: #0a0a0a;
     }
 
     .prompt-char {
-      color: var(--gold);
-      font-size: 1rem;
+      color: var(--prompt);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
       margin-right: 8px;
       user-select: none;
     }
@@ -219,570 +169,789 @@
       background: transparent;
       border: none;
       outline: none;
-      color: var(--text);
-      font-family: 'Share Tech Mono', monospace;
+      color: #fff;
+      font-family: var(--font-mono);
       font-size: 0.95rem;
-      padding: 12px 0;
-      caret-color: var(--gold);
+      padding: 16px 0;
+      caret-color: var(--green);
     }
-
-    #cmd-input::placeholder { color: var(--text-dim); }
-
-    #send-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--gold-dim);
-      font-size: 1.1rem;
-      padding: 8px;
-      transition: color 0.2s, transform 0.15s;
-    }
-
-    #send-btn:hover { color: var(--gold); transform: scale(1.15); }
 
     /* === SIDEBAR === */
-    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
 
-    /* map */
-    .map-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      gap: 4px;
-      padding: 12px;
-      aspect-ratio: 1;
+    /* objective */
+    .objective-content {
+      padding: 16px;
     }
 
-    .map-cell {
-      border-radius: 4px;
-      border: 1px solid transparent;
+    .objective-title {
+      font-weight: 700;
+      color: var(--yellow);
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+    }
+
+    .objective-desc {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Progress Steps */
+    .steps-container {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      opacity: 0.4;
+      transition: opacity 0.3s;
+    }
+
+    .step-item.active { opacity: 1; }
+    .step-item.completed { opacity: 1; }
+
+    .step-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.55rem;
-      letter-spacing: 0.05em;
-      text-align: center;
-      transition: all 0.4s ease;
-      padding: 2px;
-    }
-
-    .map-cell.room {
-      background: rgba(42,32,64,0.6);
-      border-color: var(--border);
-      color: var(--text-dim);
-    }
-
-    .map-cell.room.visited {
-      background: rgba(60,44,100,0.7);
-      border-color: var(--gold-dim);
-      color: var(--text);
-    }
-
-    .map-cell.room.current {
-      background: rgba(201,168,76,0.15);
-      border-color: var(--gold);
-      color: var(--gold);
-      box-shadow: 0 0 10px rgba(201,168,76,0.3);
+      font-size: 0.7rem;
       font-weight: bold;
-    }
-
-    /* inventory */
-    #inv-list {
-      padding: 10px 14px 12px;
-      min-height: 60px;
-    }
-
-    .inv-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 0;
-      color: var(--amber);
-      font-size: 0.85rem;
-      animation: fadeIn 0.3s ease;
-    }
-
-    .inv-item::before { content: '◆'; font-size: 0.5rem; color: var(--gold-dim); }
-
-    .inv-empty { color: var(--text-dim); font-size: 0.82rem; padding: 4px 0; }
-
-    /* flags */
-    #flags-list { padding: 10px 14px 12px; }
-
-    .flag-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      padding: 3px 0;
-    }
-
-    .flag-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--text-dim);
-      transition: background 0.4s, box-shadow 0.4s;
       flex-shrink: 0;
+      margin-top: 2px;
     }
 
-    .flag-dot.on {
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-    }
+    .step-item.active .step-icon { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 10px rgba(137, 221, 255, 0.4); }
+    .step-item.completed .step-icon { background: var(--green); border-color: var(--green); color: #000; content: "✓"; }
 
-    /* quick commands */
+    .step-text { font-size: 0.85rem; font-weight: 600; line-height: 1.4; }
+
+    /* Quick Actions */
     .quick-cmds {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
     }
 
     .qbtn {
-      background: rgba(42,32,64,0.5);
+      background: rgba(255,255,255,0.05);
       border: 1px solid var(--border);
       border-radius: 4px;
-      color: var(--text-dim);
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.75rem;
-      padding: 5px 6px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      padding: 8px 12px;
       cursor: pointer;
       transition: all 0.2s;
-      text-align: center;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .qbtn:hover {
-      background: rgba(201,168,76,0.1);
-      border-color: var(--gold-dim);
-      color: var(--gold);
+      background: rgba(137, 221, 255, 0.1);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    
+    .qbtn-hint {
+      font-size: 0.75em;
+      opacity: 0.6;
+      background: rgba(0,0,0,0.3);
+      padding: 2px 6px;
+      border-radius: 4px;
     }
 
-    /* WIN screen */
-    #win-overlay {
+    /* OVERLAYS */
+    .overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.85);
+      background: rgba(15, 17, 26, 0.95);
       z-index: 100;
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      gap: 16px;
-      animation: fadeIn 1s ease;
+      gap: 20px;
+      animation: fadeIn 0.5s ease;
+      backdrop-filter: blur(5px);
     }
 
-    #win-overlay.show { display: flex; }
+    .overlay.show { display: flex; }
 
-    .win-crown {
-      font-size: 5rem;
-      animation: float 3s ease-in-out infinite, glow 2s ease-in-out infinite alternate;
-    }
-
-    @keyframes glow {
-      from { filter: drop-shadow(0 0 10px rgba(201,168,76,0.5)); }
-      to   { filter: drop-shadow(0 0 40px rgba(201,168,76,1)); }
-    }
-
-    .win-title {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(1.5rem, 5vw, 3rem);
-      color: var(--gold);
-      text-shadow: 0 0 40px rgba(201,168,76,0.9);
-      text-align: center;
-    }
-
-    .win-sub {
-      color: var(--text);
-      font-size: 0.9rem;
-      text-align: center;
-      max-width: 360px;
-    }
-
-    .win-restart {
-      margin-top: 8px;
-      background: var(--gold);
-      color: #0a0a0f;
-      border: none;
-      font-family: 'Cinzel', serif;
-      font-size: 0.9rem;
+    .overlay-title {
+      font-size: 3rem;
       font-weight: 700;
-      padding: 10px 28px;
-      border-radius: 4px;
+      text-align: center;
+    }
+
+    .overlay-title.win { color: var(--green); text-shadow: 0 0 20px rgba(195, 232, 141, 0.4); }
+    .overlay-title.lose { color: var(--red); text-shadow: 0 0 20px rgba(240, 113, 120, 0.4); }
+    .overlay-title.levelup { color: var(--purple); text-shadow: 0 0 20px rgba(199, 146, 234, 0.4); }
+
+    .overlay-sub {
+      color: var(--text);
+      font-size: 1.1rem;
+      text-align: center;
+      max-width: 500px;
+      line-height: 1.6;
+    }
+
+    .overlay-btn {
+      margin-top: 16px;
+      background: var(--cyan);
+      color: #000;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 12px 32px;
+      border-radius: 6px;
       cursor: pointer;
       transition: transform 0.15s, box-shadow 0.15s;
-      letter-spacing: 0.1em;
     }
 
-    .win-restart:hover {
-      transform: scale(1.05);
-      box-shadow: 0 0 20px rgba(201,168,76,0.6);
+    .overlay-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(137, 221, 255, 0.4);
+    }
+    
+    .overlay-btn.primary {
+      background: var(--purple);
+      color: white;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
     }
   </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <span class="crown-icon">👑</span>
-    <h1>The Hollow Crown</h1>
-    <p>A text adventure &nbsp;·&nbsp; Type <strong>help</strong> to begin</p>
+    <h1>DevOps: Zero to Hero</h1>
+    <p>Learn Linux and System Administration from scratch.</p>
   </header>
 
   <div class="game-layout">
     <!-- Main terminal -->
-    <div class="panel" style="display:flex;flex-direction:column;">
-      <div class="panel-label">Terminal</div>
+    <div class="panel terminal-panel">
+      <div class="panel-header terminal-header">
+        <span>student@linux-academy:~</span>
+        <span style="opacity:0.5; font-size:0.75rem;">Interactive Terminal</span>
+      </div>
       <div id="output"></div>
       <div class="input-row">
-        <span class="prompt-char">❯</span>
-        <input id="cmd-input" type="text" placeholder="enter command…" autocomplete="off" spellcheck="false" autofocus />
-        <button id="send-btn" title="Send">⏎</button>
+        <span class="prompt-char" id="prompt-text">student@linux-academy:~$</span>
+        <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" autofocus />
       </div>
     </div>
 
     <!-- Sidebar -->
     <div class="sidebar">
-      <!-- Map -->
+      <!-- Objectives -->
       <div class="panel">
-        <div class="panel-label">Map</div>
-        <div class="map-grid" id="map-grid"></div>
-      </div>
-
-      <!-- Inventory -->
-      <div class="panel">
-        <div class="panel-label">Inventory</div>
-        <div id="inv-list"><div class="inv-empty">Nothing yet.</div></div>
-      </div>
-
-      <!-- Flags / Status -->
-      <div class="panel">
-        <div class="panel-label">Status</div>
-        <div id="flags-list">
-          <div class="flag-row">
-            <div class="flag-dot" id="flag-door"></div>
-            <span>Oak door unlocked</span>
-          </div>
-          <div class="flag-row">
-            <div class="flag-dot" id="flag-torch"></div>
-            <span>Torch lit</span>
+        <div class="panel-header">
+          <span>Active Lesson</span>
+          <span class="module-badge" id="module-badge">Module 1/6</span>
+        </div>
+        <div class="objective-content">
+          <div class="objective-title" id="obj-title">Loading...</div>
+          <div class="objective-desc" id="obj-desc">Loading...</div>
+          
+          <div class="steps-container" id="steps-container">
+            <!-- Steps populated by JS -->
           </div>
         </div>
       </div>
 
-      <!-- Quick Commands -->
+      <!-- Quick Actions -->
       <div class="panel">
-        <div class="panel-label">Quick Actions</div>
-        <div class="quick-cmds">
-          <button class="qbtn" onclick="quickCmd('go north')">↑ North</button>
-          <button class="qbtn" onclick="quickCmd('go south')">↓ South</button>
-          <button class="qbtn" onclick="quickCmd('go east')">→ East</button>
-          <button class="qbtn" onclick="quickCmd('go west')">← West</button>
-          <button class="qbtn" onclick="quickCmd('look')">👁 Look</button>
-          <button class="qbtn" onclick="quickCmd('inventory')">🎒 Inv</button>
-          <button class="qbtn" onclick="quickCmd('help')">? Help</button>
-          <button class="qbtn" onclick="restartGame()">↺ Restart</button>
+        <div class="panel-header">Hint System</div>
+        <div class="quick-cmds" id="quick-actions">
+          <!-- Hints populated by JS -->
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Win overlay -->
-<div id="win-overlay">
-  <div class="win-crown">👑</div>
-  <div class="win-title">YOU HAVE WON</div>
-  <div class="win-sub">You lift the Hollow Crown and set it upon your brow. Cold fire races through you, and the castle remembers its king.</div>
-  <button class="win-restart" onclick="restartGame()">Play Again</button>
+<!-- Level Up Overlay -->
+<div class="overlay" id="levelup-overlay">
+  <div class="overlay-title levelup">LESSON COMPLETE</div>
+  <div class="overlay-sub" id="levelup-desc">Excellent work. You are grasping the basics perfectly.</div>
+  <button class="overlay-btn primary" onclick="startNextModule()">Next Lesson</button>
+</div>
+
+<!-- Game Over Overlay -->
+<div class="overlay" id="gameover-overlay">
+  <div class="overlay-title" id="gameover-title">OOPS!</div>
+  <div class="overlay-sub" id="gameover-desc">You did something destructive.</div>
+  <button class="overlay-btn" onclick="restartGame()">Try Again</button>
 </div>
 
 <script>
-// ─── WORLD DATA ──────────────────────────────────────────────────────────────
-const ROOMS = {
-  gate: {
-    key: 'gate',
-    name: 'The Castle Gate',
-    desc: 'You stand before a crumbling castle gate. Ivy chokes the iron bars. A rusted KEY glints in the mud. A path leads NORTH into the courtyard.',
-    exits: { north: 'courtyard' },
-    defaultItems: ['key'],
+// ─── CURRICULUM (ZERO TO HERO) ───────────────────────────────────────────────
+const MODULES = [
+  {
+    id: 1,
+    title: 'Module 1: Getting Your Bearings',
+    desc: 'Welcome! When you first log into a Linux server, you only have a black screen. Let\'s figure out where we are and how to move around.',
+    scenarios: [
+      {
+        stepTitle: 'Find out where you are (Print Working Directory)',
+        hints: [{text: 'Print working directory', cmd: 'pwd'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^pwd$/)) {
+            return { 
+              success: true, 
+              stdout: "/home/student", 
+              msg: "You are in your home directory!", 
+              explanation: "<strong>pwd</strong> stands for <em>Print Working Directory</em>. It tells you exactly where you are in the filesystem hierarchy. It is always safe to run if you feel lost." 
+            };
+          }
+          return { success: false, msg: "Type `pwd` and press Enter." };
+        }
+      },
+      {
+        stepTitle: 'List the files in this directory',
+        hints: [{text: 'List directory contents', cmd: 'ls'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^ls(\s+-.*)?$/)) {
+             return { 
+               success: true, 
+               stdout: "Desktop  Documents  Downloads  Music  Pictures  Public  Templates  Videos", 
+               msg: "You can see the files now.", 
+               explanation: "<strong>ls</strong> stands for <em>List</em>. It displays the files and folders inside your current directory. It is the most common command in Linux." 
+             };
+          }
+          return { success: false, msg: "Type `ls` and press Enter." };
+        }
+      },
+      {
+        stepTitle: 'Create a new directory called "web_app"',
+        hints: [{text: 'Make directory', cmd: 'mkdir web_app'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^mkdir\s+web_app$/)) {
+             return { 
+               success: true, 
+               stdout: "", 
+               msg: "Directory created successfully.", 
+               explanation: "<strong>mkdir</strong> stands for <em>Make Directory</em>. You just created a brand new folder named `web_app`." 
+             };
+          }
+          return { success: false, msg: "Use `mkdir` followed by the name of the folder (`web_app`)." };
+        }
+      },
+      {
+        stepTitle: 'Move inside the "web_app" directory',
+        hints: [{text: 'Change directory', cmd: 'cd web_app'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^cd\s+web_app\/?$/)) {
+             currentPath = '~/web_app'; // Update state
+             return { 
+               success: true, 
+               stdout: "", 
+               msg: "You are now inside the web_app folder.", 
+               explanation: "<strong>cd</strong> stands for <em>Change Directory</em>. It moves you from your current folder into the folder you specified." 
+             };
+          }
+          return { success: false, msg: "Use `cd` followed by the folder name (`web_app`)." };
+        }
+      }
+    ]
   },
-  courtyard: {
-    key: 'courtyard',
-    name: 'The Courtyard',
-    desc: 'A weed-cracked courtyard opens around you. To the EAST is a heavy oak DOOR. A dead TORCH lies near a cold firepit. The gate is back to the SOUTH.',
-    exits: { south: 'gate', east: 'hall' },
-    defaultItems: ['torch'],
+  {
+    id: 2,
+    title: 'Module 2: File Operations',
+    desc: 'Now that we are inside our `web_app` folder, we need to create, copy, and delete files.',
+    scenarios: [
+      {
+        stepTitle: 'Create an empty file named "index.html"',
+        hints: [{text: 'Create empty file', cmd: 'touch index.html'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^touch\s+index\.html$/)) {
+             return { 
+               success: true, 
+               stdout: "", 
+               msg: "File created.", 
+               explanation: "<strong>touch</strong> is a command used to update the timestamp on a file, but if the file doesn't exist, it creates a blank one! It's a quick way to create new files." 
+             };
+          }
+          return { success: false, msg: "Use `touch` followed by `index.html`." };
+        }
+      },
+      {
+        stepTitle: 'Copy "index.html" to "backup.html"',
+        hints: [{text: 'Copy file', cmd: 'cp index.html backup.html'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^cp\s+index\.html\s+backup\.html$/)) {
+             return { 
+               success: true, 
+               stdout: "", 
+               msg: "Backup created.", 
+               explanation: "<strong>cp</strong> stands for <em>Copy</em>. It takes two arguments: the source file you want to copy, and the destination name you want to create." 
+             };
+          }
+          return { success: false, msg: "Use `cp` followed by the source file, then the destination file." };
+        }
+      },
+      {
+        stepTitle: 'Rename "backup.html" to "old.html"',
+        hints: [{text: 'Move / Rename file', cmd: 'mv backup.html old.html'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^mv\s+backup\.html\s+old\.html$/)) {
+             return { 
+               success: true, 
+               stdout: "", 
+               msg: "File renamed successfully.", 
+               explanation: "<strong>mv</strong> stands for <em>Move</em>. Moving a file to a new name in the same directory effectively renames it!" 
+             };
+          }
+          return { success: false, msg: "Use `mv` followed by the old name, then the new name." };
+        }
+      },
+      {
+        stepTitle: 'Delete the "old.html" file',
+        hints: [{text: 'Remove file', cmd: 'rm old.html'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^rm\s+old\.html$/)) {
+             return { 
+               success: true, 
+               stdout: "", 
+               msg: "File deleted forever.", 
+               explanation: "<strong>rm</strong> stands for <em>Remove</em>. Warning: Linux does not have a Recycle Bin by default! Once a file is removed, it is gone permanently." 
+             };
+          }
+          if (cmd.match(/^rm\s+-rf/)) {
+             return { fatal: true, msg: "You used the recursive force flag (-rf) recklessly and deleted everything. Game Over!" };
+          }
+          return { success: false, msg: "Use `rm` followed by the file name." };
+        }
+      }
+    ]
   },
-  hall: {
-    key: 'hall',
-    name: 'The Great Hall',
-    desc: 'Shadows pool in a vast hall. At the far end, atop a dais, rests THE HOLLOW CROWN, faintly glowing. The courtyard lies WEST.',
-    exits: { west: 'courtyard' },
-    defaultItems: ['crown'],
+  {
+    id: 3,
+    title: 'Module 3: Viewing & Searching',
+    desc: 'You are now a Junior DevOps Engineer. A senior dev left a configuration file (`config.txt`) and a log file (`error.log`) in your folder. Let\'s inspect them.',
+    scenarios: [
+      {
+        stepTitle: 'Output the contents of "config.txt"',
+        hints: [{text: 'Concatenate (print) file', cmd: 'cat config.txt'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^cat\s+config\.txt$/)) {
+             return { 
+               success: true, 
+               stdout: "PORT=8080\nDB_HOST=localhost\nDEBUG=true", 
+               msg: "You read the file.", 
+               explanation: "<strong>cat</strong> stands for <em>Concatenate</em>, but it is primarily used to dump the entire contents of a file directly to your screen." 
+             };
+          }
+          return { success: false, msg: "Use `cat` followed by the file name." };
+        }
+      },
+      {
+        stepTitle: 'The "error.log" file is massive. View only the last 10 lines.',
+        hints: [{text: 'View end of file', cmd: 'tail error.log'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^tail(\s+-n\s+\d+)?\s+error\.log$/)) {
+             return { 
+               success: true, 
+               stdout: "INFO: Worker started\nINFO: Job 1 finished\nERROR: Connection timed out", 
+               msg: "You viewed the tail end of the log.", 
+               explanation: "<strong>tail</strong> outputs only the last part of a file (by default 10 lines). Never use `cat` on large log files or it will freeze your terminal!" 
+             };
+          }
+          if (cmd.match(/^cat\s+error\.log$/)) {
+             return { success: false, msg: "The file is too huge! Your terminal flooded with text.", explanation: "Use `tail` to see just the end."};
+          }
+          return { success: false, msg: "Use `tail` followed by the file name." };
+        }
+      },
+      {
+        stepTitle: 'Search the "error.log" specifically for the word "ERROR"',
+        hints: [{text: 'Search text globally', cmd: 'grep ERROR error.log'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^grep\s+(["']?ERROR["']?)\s+error\.log$/)) {
+             return { 
+               success: true, 
+               stdout: "ERROR: Connection timed out", 
+               msg: "You filtered the logs.", 
+               explanation: "<strong>grep</strong> (Global Regular Expression Print) searches for specific text inside a file. It is the most powerful tool in a DevOps engineer's arsenal for debugging." 
+             };
+          }
+          return { success: false, msg: "Use `grep`, then the word you are looking for, then the file name." };
+        }
+      }
+    ]
   },
-};
-
-const ITEM_NAMES = {
-  key:   'a rusted key',
-  torch: 'an unlit torch',
-  crown: 'the Hollow Crown',
-};
-
-// MAP LAYOUT  (row, col) for 3×3 grid (0-indexed)
-// gate=bottom-center, courtyard=middle-center, hall=middle-right
-const MAP_LAYOUT = [
-  { key: null,        row: 0, col: 0 },
-  { key: null,        row: 0, col: 1 },
-  { key: null,        row: 0, col: 2 },
-  { key: null,        row: 1, col: 0 },
-  { key: 'courtyard', row: 1, col: 1 },
-  { key: 'hall',      row: 1, col: 2 },
-  { key: null,        row: 2, col: 0 },
-  { key: 'gate',      row: 2, col: 1 },
-  { key: null,        row: 2, col: 2 },
+  {
+    id: 4,
+    title: 'Module 4: Process Management',
+    desc: 'The server is slowing down. You need to identify what program is causing the issue and shut it down.',
+    scenarios: [
+      {
+        stepTitle: 'Check real-time system resources and processes',
+        hints: [{text: 'Table of Processes', cmd: 'top'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^(top|htop)$/)) {
+            return {
+              success: true,
+              stdout: "  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n 9999 student   20   0   4512m  1024m   812m R  100.0 15.2   1234:56 bad_script",
+              msg: "You found the culprit.",
+              explanation: "<strong>top</strong> shows you a live updating list of all running programs (processes) and how much CPU/Memory they are using. Notice PID 9999 is at 100% CPU."
+            };
+          }
+          return { success: false, msg: "Use `top` to check running processes." };
+        }
+      },
+      {
+        stepTitle: 'Terminate the rogue process (PID 9999)',
+        hints: [{text: 'Kill process', cmd: 'kill 9999'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^kill(\s+-9|-SIGKILL)?\s+9999$/)) {
+             return { 
+               success: true, 
+               stdout: "[1]+  Terminated                  bad_script", 
+               msg: "Threat eliminated.", 
+               explanation: "<strong>kill</strong> sends a signal to a process telling it to terminate. Every program has a unique Process ID (PID) you can use to target it." 
+             };
+          }
+          if (cmd.match(/^kill\s+(-9|-SIGKILL)?\s+1$/)) {
+             return { fatal: true, msg: "You killed PID 1 (the core system process)! The server crashed." };
+          }
+          return { success: false, msg: "Use `kill` followed by the PID (9999)." };
+        }
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: 'Module 5: Permissions',
+    desc: 'You wrote a new script called `deploy.sh`. Before you can run it, you have to tell Linux it is an executable program.',
+    scenarios: [
+      {
+        stepTitle: 'Make "deploy.sh" executable',
+        hints: [{text: 'Change File Mode', cmd: 'chmod +x deploy.sh'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^chmod\s+(\+x|a\+x|u\+x|755|700)\s+deploy\.sh$/)) {
+             return { 
+               success: true, 
+               stdout: "", 
+               msg: "Permissions updated successfully.", 
+               explanation: "<strong>chmod</strong> stands for <em>Change Mode</em>. The `+x` flag stands for 'add executable permissions'. Without this, Linux will treat it just as a text file and refuse to run it." 
+             };
+          }
+          if (cmd.match(/^chmod\s+777\s+deploy\.sh$/)) {
+             return { fatal: true, msg: "You gave read, write, and execute permissions to EVERYONE (777). This is a huge security risk!" };
+          }
+          return { success: false, msg: "Use `chmod +x` followed by the script name." };
+        }
+      }
+    ]
+  },
+  {
+    id: 6,
+    title: 'Module 6: Services',
+    desc: 'The backend web application stopped working. Applications that run in the background constantly are called "Services" or "Daemons".',
+    scenarios: [
+      {
+        stepTitle: 'Restart the web service (named "nginx")',
+        hints: [{text: 'Control Systemd Services', cmd: 'systemctl restart nginx'}],
+        evaluate: (cmd) => {
+          if (cmd.match(/^(systemctl restart nginx|service nginx restart)$/)) {
+             return { 
+               success: true, 
+               stdout: "", 
+               msg: "Service restarted.", 
+               explanation: "<strong>systemctl</strong> controls system services. Restarting a service kills the old, stuck instance and boots up a fresh, healthy one." 
+             };
+          }
+          if (cmd.match(/^(systemctl stop|service nginx stop)/)) {
+             return { fatal: true, msg: "You stopped the service and didn't start it back up! The site is fully offline." };
+          }
+          return { success: false, msg: "Use `systemctl restart` followed by the service name (`nginx`)." };
+        }
+      }
+    ]
+  }
 ];
 
-const ROOM_LABELS = { gate: 'GATE', courtyard: 'COURT\nYARD', hall: 'GREAT\nHALL' };
-
 // ─── STATE ───────────────────────────────────────────────────────────────────
-let state = {};
+let currentModuleIndex = 0;
+let currentStepIndex = 0;
+let isGameOver = false;
+let currentPath = "~";
 
-function freshState() {
-  return {
-    location: 'gate',
-    inventory: [],
-    roomItems: {
-      gate:      [...ROOMS.gate.defaultItems],
-      courtyard: [...ROOMS.courtyard.defaultItems],
-      hall:      [...ROOMS.hall.defaultItems],
-    },
-    flags: { door_unlocked: false, torch_lit: false },
-    running: true,
-    visited: new Set(['gate']),
-  };
+// ─── UI ELEMENTS ─────────────────────────────────────────────────────────────
+const output = document.getElementById('output');
+const cmdInput = document.getElementById('cmd-input');
+const stepsContainer = document.getElementById('steps-container');
+const quickActions = document.getElementById('quick-actions');
+const levelupOverlay = document.getElementById('levelup-overlay');
+const gameoverOverlay = document.getElementById('gameover-overlay');
+const moduleBadge = document.getElementById('module-badge');
+const promptText = document.getElementById('prompt-text');
+
+// ─── GAME ENGINE ─────────────────────────────────────────────────────────────
+function initGame() {
+  currentModuleIndex = 0;
+  startModule();
 }
 
-// ─── OUTPUT ──────────────────────────────────────────────────────────────────
-const output = document.getElementById('output');
+function startModule() {
+  currentStepIndex = 0;
+  isGameOver = false;
+  
+  if (currentModuleIndex === 0) currentPath = "~";
+  
+  output.innerHTML = '';
+  levelupOverlay.classList.remove('show');
+  gameoverOverlay.classList.remove('show');
+  
+  const mod = MODULES[currentModuleIndex];
+  printSystem(`=== Starting ${mod.title} ===`);
+  printSystem("Type your Linux commands below.");
+  
+  renderUI();
+  cmdInput.focus();
+}
 
-function print(text, cls = 'msg-desc') {
+function startNextModule() {
+  currentModuleIndex++;
+  if (currentModuleIndex >= MODULES.length) {
+    // You beat the game
+    levelupOverlay.querySelector('.overlay-title').textContent = "COURSE COMPLETE";
+    levelupOverlay.querySelector('.overlay-title').className = "overlay-title win";
+    levelupOverlay.querySelector('#levelup-desc').textContent = "You have mastered the Zero to Hero DevOps course! You are ready to tackle real servers.";
+    levelupOverlay.querySelector('.overlay-btn').textContent = "Play Again";
+    levelupOverlay.querySelector('.overlay-btn').onclick = initGame;
+    return;
+  }
+  startModule();
+}
+
+function restartGame() {
+  initGame();
+}
+
+function handleCommand(rawCmd) {
+  if (isGameOver) return;
+  const cmd = rawCmd.trim();
+  if (!cmd) return;
+  
+  // Format prompt string for display
+  const displayPath = currentPath;
+  
+  const cmdDiv = document.createElement('div');
+  cmdDiv.className = 'msg msg-cmd';
+  cmdDiv.innerHTML = `<span style="color:var(--prompt);">student@linux-academy:${displayPath}$ </span>${cmd}`;
+  output.appendChild(cmdDiv);
+  
+  // Global commands
+  if (cmd === 'clear') {
+    output.innerHTML = '';
+    return;
+  }
+  
+  const currentModule = MODULES[currentModuleIndex];
+  const currentScenario = currentModule.scenarios[currentStepIndex];
+  const result = currentScenario.evaluate(cmd);
+  
+  if (result) {
+    // Fatal mistake
+    if (result.fatal) {
+      if (result.stdout) printStdout(result.stdout);
+      triggerGameOver(result.msg);
+      return;
+    }
+    
+    // Command failed but not fatal
+    if (result.success === false) {
+      if (result.stdout) printStdout(result.stdout);
+      printError(result.msg, result.explanation);
+      return;
+    }
+    
+    // Command succeeded
+    if (result.stdout) printStdout(result.stdout);
+    printSuccess(result.msg, result.explanation);
+    
+    currentStepIndex++;
+    
+    if (currentStepIndex >= currentModule.scenarios.length) {
+      // Completed Module
+      setTimeout(() => {
+        isGameOver = true;
+        
+        if (currentModuleIndex === MODULES.length - 1) {
+           levelupOverlay.querySelector('.overlay-title').textContent = "COURSE COMPLETE";
+           levelupOverlay.querySelector('.overlay-title').className = "overlay-title win";
+           levelupOverlay.querySelector('#levelup-desc').textContent = "You have mastered the Zero to Hero DevOps course! You are ready to tackle real servers.";
+           levelupOverlay.querySelector('.overlay-btn').textContent = "Play Again";
+           levelupOverlay.querySelector('.overlay-btn').onclick = initGame;
+        } else {
+           levelupOverlay.querySelector('.overlay-title').textContent = "LESSON COMPLETE";
+           levelupOverlay.querySelector('.overlay-title').className = "overlay-title levelup";
+           levelupOverlay.querySelector('#levelup-desc').textContent = "Excellent work. You are grasping the basics perfectly.";
+           levelupOverlay.querySelector('.overlay-btn').textContent = "Next Lesson";
+           levelupOverlay.querySelector('.overlay-btn').onclick = startNextModule;
+        }
+        
+        levelupOverlay.classList.add('show');
+      }, 1800);
+    } else {
+      renderUI();
+    }
+  } else {
+    // Fallback for unknown commands
+    if (cmd.match(/^rm\s+-rf\s+\/$/)) {
+      triggerGameOver("You deleted the entire root filesystem. The server panics and dies instantly.");
+      return;
+    }
+    if (cmd.startsWith('rm ')) {
+      printError("Permission denied or file not found.");
+    } else if (cmd.startsWith('ls')) {
+      printStdout("Desktop  Documents  Downloads  Music  Pictures  Public  Templates  Videos");
+    } else {
+      printError(`bash: ${cmd.split(' ')[0]}: command not found.`);
+    }
+  }
+}
+
+// ─── OUTPUT FORMATTERS ───────────────────────────────────────────────────────
+function printStdout(text) {
   const div = document.createElement('div');
-  div.className = `msg ${cls}`;
+  div.className = 'msg msg-stdout';
   div.textContent = text;
   output.appendChild(div);
+  scrollToBottom();
+}
+
+function printSystem(text) {
+  const div = document.createElement('div');
+  div.className = 'msg msg-info';
+  div.textContent = text;
+  output.appendChild(div);
+  scrollToBottom();
+}
+
+function printError(msg, explanation) {
+  const div = document.createElement('div');
+  div.className = 'msg msg-error';
+  div.innerHTML = `<strong>Error:</strong> ${msg}`;
+  if (explanation) {
+    div.innerHTML += `<div class="msg-explanation">${explanation}</div>`;
+  }
+  output.appendChild(div);
+  scrollToBottom();
+}
+
+function printSuccess(msg, explanation) {
+  const div = document.createElement('div');
+  div.className = 'msg msg-success';
+  div.innerHTML = `<strong>Success!</strong> ${msg}`;
+  if (explanation) {
+    div.innerHTML += `<div class="msg-explanation">💡 <strong>Instructor Note:</strong><br>${explanation}</div>`;
+  }
+  output.appendChild(div);
+  scrollToBottom();
+}
+
+function scrollToBottom() {
   output.scrollTop = output.scrollHeight;
 }
 
-function hr() {
-  const el = document.createElement('hr');
-  el.className = 'divider';
-  output.appendChild(el);
+function triggerGameOver(description) {
+  isGameOver = true;
+  document.getElementById('gameover-desc').textContent = description;
+  gameoverOverlay.classList.add('show');
 }
 
-function describeRoom() {
-  const r = ROOMS[state.location];
-  hr();
-  print(r.name, 'msg-room-name');
-  print(r.desc, 'msg-desc');
-  const items = state.roomItems[state.location];
-  if (items.length) {
-    print('You see: ' + items.map(i => ITEM_NAMES[i] || i).join(', ') + '.', 'msg-items');
-  }
-}
-
-// ─── COMMANDS ────────────────────────────────────────────────────────────────
-function cmdGo(direction) {
-  const r = ROOMS[state.location];
-  if (!r.exits[direction]) { print("You can't go that way.", 'msg-error'); return; }
-  const target = r.exits[direction];
-  if (target === 'hall' && !state.flags.door_unlocked) {
-    print('The oak door is locked. Maybe something could open it.', 'msg-error'); return;
-  }
-  if (target === 'hall' && !state.flags.torch_lit) {
-    print('The hall beyond is pitch black. You need light to enter safely.', 'msg-error'); return;
-  }
-  state.location = target;
-  state.visited.add(target);
-  describeRoom();
-}
-
-function cmdTake(item) {
-  const items = state.roomItems[state.location];
-  const match = matchItem(item, items);
-  if (!match) { print("There's no such thing to take here.", 'msg-error'); return; }
-  items.splice(items.indexOf(match), 1);
-  state.inventory.push(match);
-  print(`You take ${ITEM_NAMES[match] || match}.`, 'msg-success');
-}
-
-function cmdUse(item) {
-  const match = matchItem(item, state.inventory);
-  if (!match) { print("You're not carrying that.", 'msg-error'); return; }
-  if (match === 'key') {
-    if (state.location === 'courtyard') {
-      state.flags.door_unlocked = true;
-      print('The key grinds in the lock. The oak door swings open.', 'msg-success');
-    } else {
-      print("There's nothing here the key fits.", 'msg-error');
+// ─── UI RENDERER ─────────────────────────────────────────────────────────────
+function renderUI() {
+  const currentModule = MODULES[currentModuleIndex];
+  if (!currentModule) return;
+  const currentScenario = currentModule.scenarios[currentStepIndex];
+  
+  // Update Path Prompt
+  promptText.textContent = `student@linux-academy:${currentPath}$`;
+  
+  // Update sidebar textuals
+  moduleBadge.textContent = `Module ${currentModuleIndex + 1}/${MODULES.length}`;
+  document.getElementById('obj-title').textContent = currentModule.title;
+  document.getElementById('obj-desc').textContent = currentModule.desc;
+  
+  // Render Steps
+  stepsContainer.innerHTML = '';
+  currentModule.scenarios.forEach((scenario, idx) => {
+    const div = document.createElement('div');
+    let stateClass = '';
+    let iconContent = idx + 1;
+    
+    if (idx < currentStepIndex) {
+      stateClass = 'completed';
+      iconContent = '✓';
+    } else if (idx === currentStepIndex) {
+      stateClass = 'active';
     }
-  } else if (match === 'torch') {
-    state.flags.torch_lit = true;
-    print('You strike the torch alight. Warm light pushes back the dark.', 'msg-success');
-  } else if (match === 'crown') {
-    triggerWin();
-  } else {
-    print('Nothing happens.', 'msg-info');
-  }
-}
-
-function cmdInventory() {
-  if (!state.inventory.length) { print('Your hands are empty.', 'msg-info'); return; }
-  print('You are carrying: ' + state.inventory.map(i => ITEM_NAMES[i] || i).join(', ') + '.', 'msg-info');
-}
-
-function cmdHelp() {
-  hr();
-  print('COMMANDS', 'msg-system');
-  print('  go <direction>   — move north / south / east / west', 'msg-info');
-  print('  look             — describe the current room', 'msg-info');
-  print('  take <item>      — pick up an item', 'msg-info');
-  print('  use <item>       — use an item from inventory', 'msg-info');
-  print('  inventory (i)    — list what you carry', 'msg-info');
-  print('  help             — show this list', 'msg-info');
-  print('  restart          — start a new game', 'msg-info');
-  print('GOAL: Claim the Hollow Crown deep within the castle.', 'msg-system');
-}
-
-function triggerWin() {
-  state.running = false;
-  print('', 'msg-desc');
-  print('You lift the Hollow Crown and set it upon your brow.', 'msg-win');
-  print('Cold fire races through you, and the castle remembers its king.', 'msg-win');
-  print('*** YOU HAVE WON. ***', 'msg-win');
-  setTimeout(() => {
-    document.getElementById('win-overlay').classList.add('show');
-  }, 1800);
-}
-
-// ─── INPUT PARSING ───────────────────────────────────────────────────────────
-function matchItem(word, pool) {
-  word = word.toLowerCase();
-  for (const key of pool) {
-    if (key.includes(word) || (ITEM_NAMES[key] || '').toLowerCase().includes(word)) return key;
-  }
-  return null;
-}
-
-function handleCommand(raw) {
-  raw = raw.trim().toLowerCase();
-  if (!raw) return;
-  print('> ' + raw, 'msg-cmd');
-
-  if (!state.running) { print('The game is over. Type restart to play again.', 'msg-error'); return; }
-
-  const parts = raw.split(/\s+/);
-  const verb = parts[0];
-  const arg  = parts.slice(1).join(' ');
-
-  if (['quit','exit','q'].includes(verb)) {
-    print('Farewell.', 'msg-system'); state.running = false; return;
-  }
-  if (['help','h','?'].includes(verb)) { cmdHelp(); }
-  else if (['look','l'].includes(verb)) { describeRoom(); }
-  else if (['inventory','inv','i'].includes(verb)) { cmdInventory(); }
-  else if (['go','move','walk'].includes(verb)) {
-    arg ? cmdGo(arg) : print('Go where?', 'msg-error');
-  }
-  else if (['north','south','east','west','n','s','e','w'].includes(verb)) {
-    const dirs = {n:'north',s:'south',e:'east',w:'west'};
-    cmdGo(dirs[verb] || verb);
-  }
-  else if (['take','get','grab'].includes(verb)) {
-    arg ? cmdTake(arg) : print('Take what?', 'msg-error');
-  }
-  else if (verb === 'use') {
-    arg ? cmdUse(arg) : print('Use what?', 'msg-error');
-  }
-  else if (verb === 'restart') { restartGame(); }
-  else { print("I don't understand that.", 'msg-error'); }
-
-  updateUI();
-}
-
-// ─── UI SYNC ─────────────────────────────────────────────────────────────────
-function updateUI() {
-  // Inventory
-  const invList = document.getElementById('inv-list');
-  invList.innerHTML = '';
-  if (state.inventory.length === 0) {
-    invList.innerHTML = '<div class="inv-empty">Nothing yet.</div>';
-  } else {
-    state.inventory.forEach(k => {
-      const d = document.createElement('div');
-      d.className = 'inv-item';
-      d.textContent = ITEM_NAMES[k] || k;
-      invList.appendChild(d);
+    
+    div.className = `step-item ${stateClass}`;
+    div.innerHTML = `
+      <div class="step-icon">${iconContent}</div>
+      <div>
+        <div class="step-text">${scenario.stepTitle}</div>
+      </div>
+    `;
+    stepsContainer.appendChild(div);
+  });
+  
+  // Render Hints
+  quickActions.innerHTML = '';
+  if (currentScenario && currentScenario.hints) {
+    currentScenario.hints.forEach(hint => {
+      const btn = document.createElement('button');
+      btn.className = 'qbtn';
+      btn.innerHTML = `<span>${hint.text}</span><span class="qbtn-hint">Type to terminal</span>`;
+      btn.onclick = () => {
+        cmdInput.value = hint.cmd;
+        cmdInput.focus();
+      };
+      quickActions.appendChild(btn);
     });
   }
-
-  // Flags
-  document.getElementById('flag-door').classList.toggle('on', state.flags.door_unlocked);
-  document.getElementById('flag-torch').classList.toggle('on', state.flags.torch_lit);
-
-  // Map
-  renderMap();
-}
-
-function renderMap() {
-  const grid = document.getElementById('map-grid');
-  grid.innerHTML = '';
-  MAP_LAYOUT.forEach(cell => {
-    const div = document.createElement('div');
-    div.className = 'map-cell';
-    if (cell.key) {
-      div.classList.add('room');
-      if (state.location === cell.key) div.classList.add('current');
-      else if (state.visited.has(cell.key)) div.classList.add('visited');
-      div.textContent = ROOM_LABELS[cell.key] || cell.key.toUpperCase();
-    }
-    grid.appendChild(div);
-  });
-}
-
-// ─── QUICK CMD ───────────────────────────────────────────────────────────────
-function quickCmd(cmd) {
-  document.getElementById('cmd-input').value = cmd;
-  handleCommand(cmd);
-  document.getElementById('cmd-input').value = '';
-  document.getElementById('cmd-input').focus();
-}
-
-// ─── RESTART ─────────────────────────────────────────────────────────────────
-function restartGame() {
-  document.getElementById('win-overlay').classList.remove('show');
-  output.innerHTML = '';
-  state = freshState();
-  print('THE HOLLOW CROWN', 'msg-win');
-  print("A short text adventure. Type 'help' for commands.", 'msg-system');
-  describeRoom();
-  updateUI();
 }
 
 // ─── INIT ────────────────────────────────────────────────────────────────────
-document.getElementById('cmd-input').addEventListener('keydown', e => {
+cmdInput.addEventListener('keydown', e => {
   if (e.key === 'Enter') {
-    const val = e.target.value;
-    handleCommand(val);
+    handleCommand(e.target.value);
     e.target.value = '';
   }
 });
 
-document.getElementById('send-btn').addEventListener('click', () => {
-  const input = document.getElementById('cmd-input');
-  handleCommand(input.value);
-  input.value = '';
-  input.focus();
+// Click anywhere on terminal focuses input
+document.querySelector('.terminal-panel').addEventListener('click', () => {
+  if (!isGameOver) cmdInput.focus();
 });
 
-restartGame();
+// Fix CSS for msg-cmd to remove ::before since we inject it via JS now
+document.head.insertAdjacentHTML("beforeend", `<style>.msg-cmd::before { display: none; }</style>`);
+
+initGame();
 </script>
 </body>
 </html>
